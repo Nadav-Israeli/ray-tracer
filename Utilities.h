@@ -14,6 +14,7 @@ public:
     Vec3& operator=(const Vec3& other) {
         Vec3 res = other;
         std::swap(m_data, res.m_data);
+        return *this;
     }
 
     // access methods
@@ -30,18 +31,28 @@ public:
     }
 
     // operators
-    Vec3& operator+=(const Vec3&);
-    Vec3& operator*=(double);
+    Vec3 operator-() const;
+    Vec3& operator+=(const Vec3& u);
+    Vec3& operator-=(const Vec3& u);
+    Vec3& operator*=(double t);
+    Vec3& operator/=(double t);
+
+    // linear algebra
+    double length() const;
+    static Vec3 unitVector(const Vec3& v);
 
     // destructor
     ~Vec3() = default;
 };
 
-inline Vec3 operator+(const Vec3&, const Vec3&);
-inline Vec3 operator*(const Vec3&, double);
-inline Vec3 operator*(double, const Vec3&);
+Vec3 operator+(const Vec3& v, const Vec3& u);
+Vec3 operator-(const Vec3& v, const Vec3& u);
+
+Vec3 operator*(const Vec3& v, double t);
+Vec3 operator*(double t, const Vec3& v);
+Vec3 operator/(const Vec3& v, double t);
 
 using Point = Vec3;
 using Color = Vec3;
 
-void write_color(std::ostream&, const Color&);
+void writeColor(std::ostream& out, const Color& color);
