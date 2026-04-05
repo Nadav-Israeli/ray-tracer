@@ -1,15 +1,23 @@
-#include "camera.h"
+#include "Camera.h"
 
-#include "../Utilities.h"
-#include "ray.h"
+#include "../Hittables/Hittable.h"
+#include "../Utilities/Interval.h"
+#include "../Utilities/Vectors.h"
+#include "Ray.h"
 
-Color Camera::rayColor(const Ray& ray) const {
-    Vec3 normalizedDir = Vec3::unitVector(ray.direction());
-    double a = 0.5 * (normalizedDir.y() + 1);
-    Color white(1.0, 1.0, 1.0);
-    Color blue(0.5, 0.7, 1.0);
+Color Camera::rayColor(const Ray& ray, const Hittable& world) const {
+    HitRecord hitRecord = world.hit(ray, Interval());
+    if (!hitRecord.m_hit) {
+        Vec3 normalizedDir = Vec3::unitVector(ray.direction());
+        double a = 0.5 * (normalizedDir.y() + 1);
+        Color white(1.0, 1.0, 1.0);
+        Color blue(0.5, 0.7, 1.0);
 
-    return (1.0 - a) * white + a * blue;
+        return (1.0 - a) * white + a * blue;
+    } else {
+        Vec3 normal = hitRecord.m_normal;
+        return 0.5 * Color(normal.x() + 1, normal.y() + 1, normal.z() + 1);
+    }
 }
 
 Camera::Camera(double aspectRatio, int imageWidth, double focalLength, double viewportHeight, Point center)
@@ -28,7 +36,7 @@ Camera::Camera(double aspectRatio, int imageWidth, double focalLength, double vi
     m_pixel00_pos = viewportUpLeft + 0.5 * (m_xDiff + m_yDiff);
 }
 
-void Camera::render(std::ostream& out, std::ostream& log) const {
+void Camera::render(const Hittable& world, std::ostream& out, std::ostream& log) const {
     out << "P3\n"
         << m_imageWidth << " " << m_imageHeight << "\n255\n";
 
@@ -39,7 +47,7 @@ void Camera::render(std::ostream& out, std::ostream& log) const {
             Vec3 rayDir = pixelCenter - m_center;
             Ray ray(m_center, rayDir);
 
-            Color pixelColor = rayColor(ray);
+            Color pixelColor = rayColor(ray, world);
             writeColor(out, pixelColor);
         }
     }
