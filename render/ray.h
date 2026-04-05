@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Utilities.h"
+#include "../Utilities/Vectors.h"
 
 class Ray {
     Point m_origin;

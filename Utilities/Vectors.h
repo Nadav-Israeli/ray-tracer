@@ -40,6 +40,7 @@ public:
     // linear algebra
     double length() const;
     static Vec3 unitVector(const Vec3& v);
+    static double dot(const Vec3& v, const Vec3& u);
 
     // destructor
     ~Vec3() = default;
